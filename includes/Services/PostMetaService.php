@@ -582,14 +582,15 @@ class PostMetaService implements BaseMetaServiceInterface, PostMetaServiceInterf
 		$allowed_html = Helper::getAllowedHiddenInputHtml();
 
 		// Create container for React with all fields data
-		// Get fields and value data as JSON with data attributes
-		$html = '<div class="native-custom-fields-post-meta-wrapper" id="%s-wrapper" data-fields="%s" data-values="%s"></div>';
-
-		echo sprintf(
-			wp_kses_post($html),
+		// Get fields and value data as JSON with data attributes.
+		// Every value is escaped before it is placed into the markup. The template must not be passed
+		// through wp_kses() before it is filled: since WordPress 7.2 kses does not keep the attribute
+		// order, so the placeholders would end up in the wrong attributes.
+		printf(
+			'<div class="native-custom-fields-post-meta-wrapper" id="%1$s-wrapper" data-fields="%2$s" data-values="%3$s"></div>',
 			esc_attr($meta_box['id']),
 			esc_attr(wp_json_encode($fields)),
-			esc_attr(wp_json_encode($field_values)),
+			esc_attr(wp_json_encode($field_values))
 		);
 
 		echo wp_kses($hidden_fields_html, $allowed_html);
