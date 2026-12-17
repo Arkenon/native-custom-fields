@@ -9,6 +9,7 @@ This plugin relies on standard WordPress lifecycle hooks (`register_activation_h
 - **WordPress deactivation hook:** `register_deactivation_hook()` is registered in `native-custom-fields.php` and calls `DeactivationService::deactivate()`.
 - **Custom deactivation action:** `native_custom_fields_deactivation` is fired in `includes/Services/DeactivationService.php` when the plugin is deactivated.
 - **Initialization flow:** In `includes/App.php`, services are initialized on `plugins_loaded` and controllers on `init` (priority `5`).
+- **Rewrite rules:** Post types and taxonomies are registered on `init`. On `wp_loaded`, `RewriteRulesService` compares a signature of the filtered post type and taxonomy configurations (after `native_custom_fields_post_types` and the taxonomy filter) with the stored one in the `native_custom_fields_rewrite_rules_signature` option, and flushes the rewrite rules only when it changed. Activation clears the signature (flush on the next request); deactivation deletes the `rewrite_rules` option so WordPress rebuilds it without the plugin's post types and taxonomies.
 - **Custom init actions:** `native_custom_fields_before_init` and `native_custom_fields_after_init` are fired in `App::run()`.
 
 ### 6.2 Action Hooks
